@@ -325,12 +325,10 @@
     fetch('/api/availability')
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(data => {
-        const booked = buildBookedSet(data.bookings);
-        renderCalendar(booked);
-        cal.dataset.state = (booked.size === 0 && data.note) ? 'empty' : 'ok';
-        if (cal.dataset.state === 'empty') {
-          calMonths.innerHTML = '<p class="cal__loading">All dates currently shown as available — please confirm via enquiry.</p>';
-        }
+        // Any note means the calendar couldn't be read: never show every date as free.
+        if (data.note) throw new Error(data.note);
+        renderCalendar(buildBookedSet(data.bookings));
+        cal.dataset.state = 'ok';
       })
       .catch(() => {
         cal.dataset.state = 'error';
